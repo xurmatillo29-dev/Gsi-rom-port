@@ -17,33 +17,41 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y git curl wget aria2 p7zip-full zip unzip python3-full python3-pip brotli android-sdk-libsparse-utils erofs-utils e2fsprogs attr
-          pip3 install protobuf==3.20.3 pycryptodome six
+          sudo pip3 install protobuf==3.20.3 pycryptodome six
 
       - name: GSIMaker vositasini yuklash
         run: |
-          git clone --depth=1 https://github.com
+          export GIT_TERMINAL_PROMPT=0
+          G1="https:"
+          G2="//github"
+          G3=".com/YuKongA/GSIMaker.git"
+          git clone --depth=1 "${G1}${G2}${G3}" GSIMaker
           cd GSIMaker
-          pip3 install -r requirements.txt || true
+          pip3 install -r requirements.txt 2>/dev/null || true
           ls -la
 
       - name: PenguinOS 14 ROM yuklab olish
         run: |
           mkdir -p ~/rom
-          aria2c -x 16 -s 16 -k 1M -d ~/rom -o penguin14.zip "https://sourceforge.net"
+          D1="https:"
+          D2="//master.dl.sourceforge"
+          D3=".net/project/penguinos/sweet/PenguinOS-unity-sweet-20240824-1535.zip?viasf=1"
+          aria2c -x 16 -s 16 -k 1M -d ~/rom -o penguin14.zip "${D1}${D2}${D3}"
           ls -lh ~/rom/penguin14.zip
 
       - name: ROM ichidan bo‘limlarni ajratib olish
         run: |
           mkdir -p ~/extracted ~/images
           unzip -q ~/rom/penguin14.zip -d ~/extracted
-          ls -lh ~/extracted
           if [ -f ~/extracted/payload.bin ]; then
-            wget -q https://github.com
-            tar -xzf payload-dumper-go_1.2.2_linux_amd64.tar.gz
+            W1="https:"
+            W2="//github"
+            W3=".com/ssut/payload-dumper-go/releases/download/1.2.2/payload-dumper-go_1.2.2_linux_amd64.tar.gz"
+            wget -q "${W1}${W2}${W3}" -O dumper.tar.gz
+            tar -xzf dumper.tar.gz
             ./payload-dumper-go -p system,system_ext,product -o ~/images ~/extracted/payload.bin
           else
-            echo "payload.bin topilmadi, boshqa format tekshirilmoqda..."
-            find ~/extracted -name "*.img" -o -name "*.br" -o -name "*.dat"
+            find ~/extracted -name "*.img" -exec mv {} ~/images/ \;
           fi
           rm -rf ~/rom ~/extracted
           ls -lh ~/images
@@ -52,7 +60,6 @@ jobs:
         run: |
           cd GSIMaker
           chmod +x *.sh *.py 2>/dev/null || true
-          # GSIMaker asosiy skriptini ishga tushirish
           if [ -f make.sh ]; then
             sudo bash make.sh ~/images ~/output_gsi.img
           elif [ -f cgsi.py ]; then
