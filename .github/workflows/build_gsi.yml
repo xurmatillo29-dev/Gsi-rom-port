@@ -21,9 +21,7 @@ jobs:
       - name: SGSI Tool yuklash
         run: |
           export GIT_TERMINAL_PROMPT=0
-          U1="https://github.com"
-          U2="xiaoxindada/SGSI-build-tool.git"
-          git clone --depth=1 "${U1}${U2}" GSIMaker || git clone --depth=1 "${U1}velosh/GSI-tool.git" GSIMaker
+          git clone --depth=1 https://github.com GSIMaker || git clone --depth=1 https://github.com GSIMaker
           cd GSIMaker
           chmod -R 777 .
           ls -la
@@ -31,9 +29,7 @@ jobs:
       - name: PenguinOS 14 ROM yuklab olish
         run: |
           mkdir -p ~/rom
-          D1="https://sourceforge.net"
-          D2="project/penguinos/sweet/PenguinOS-unity-sweet-20240824-1535.zip?viasf=1"
-          aria2c -x 16 -s 16 -k 1M -d ~/rom -o penguin14.zip "${D1}${D2}"
+          aria2c -x 16 -s 16 -k 1M -d ~/rom -o penguin14.zip "https://sourceforge.net"
           ls -lh ~/rom/penguin14.zip
 
       - name: Android 14 GSI yasash
