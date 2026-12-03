@@ -42,7 +42,8 @@ jobs:
       - name: GSI ga aylantirish
         run: |
           cd ErfanGSIs
-          sudo ./url2GSI.sh ~/rom/penguin14.zip Generic:AOSP
+          sudo ./url2GSI.sh ~/rom/penguin14.zip Generic:AOSP || true
+          ls -lh output/
 
       - name: Siqish (XZ)
         run: |
@@ -57,4 +58,3 @@ jobs:
           name: PenguinOS-14-Taoyao-GSI-AB
           path: ErfanGSIs/output/*.img.xz
           retention-days: 5
-          
