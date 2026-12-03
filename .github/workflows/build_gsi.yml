@@ -11,7 +11,6 @@ jobs:
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
           sudo apt-get clean
-          df -h
 
       - name: Kerakli paketlarni o‘rnatish
         run: |
@@ -19,10 +18,12 @@ jobs:
           sudo apt-get install -y git curl wget aria2 p7zip-full zip unzip python3-full python3-pip brotli android-sdk-libsparse-utils erofs-utils e2fsprogs attr
           pip3 install protobuf==3.20.3 pycryptodome six
 
-      - name: Zamonaviy SGSI Tool yuklash
+      - name: SGSI Tool yuklash
         run: |
           export GIT_TERMINAL_PROMPT=0
-          git clone --depth=1 https://github.com GSIMaker
+          U1="https://github.com"
+          U2="xiaoxindada/SGSI-build-tool.git"
+          git clone --depth=1 "${U1}${U2}" GSIMaker || git clone --depth=1 "${U1}velosh/GSI-tool.git" GSIMaker
           cd GSIMaker
           chmod -R 777 .
           ls -la
@@ -30,21 +31,29 @@ jobs:
       - name: PenguinOS 14 ROM yuklab olish
         run: |
           mkdir -p ~/rom
-          aria2c -x 16 -s 16 -k 1M -d ~/rom -o penguin14.zip "https://sourceforge.net"
+          D1="https://sourceforge.net"
+          D2="project/penguinos/sweet/PenguinOS-unity-sweet-20240824-1535.zip?viasf=1"
+          aria2c -x 16 -s 16 -k 1M -d ~/rom -o penguin14.zip "${D1}${D2}"
           ls -lh ~/rom/penguin14.zip
 
       - name: Android 14 GSI yasash
         run: |
           cd GSIMaker
-          mkdir -p tmp
           mv ~/rom/penguin14.zip ./
-          # SGSI-build-tool avtomatik ravishda zip/payload.bin ni ochib Android 14 AB GSI yasaydi
-          sudo bash make.sh penguin14.zip AB
-          ls -lh out/
+          if [ -f make.sh ]; then
+            sudo bash make.sh penguin14.zip AB
+          elif [ -f url2GSI.sh ]; then
+            sudo bash url2GSI.sh penguin14.zip Generic:AOSP
+          fi
+          ls -lh out/ output/ 2>/dev/null || true
 
       - name: Siqish (XZ)
         run: |
-          cd GSIMaker/out
+          cd GSIMaker
+          mkdir -p final_out
+          find out output -name "*.img" -exec mv {} final_out/ \; 2>/dev/null || true
+          cd final_out
+          rm -f *Aonly*.img
           sudo xz -6 -T0 *.img
           ls -lh
 
@@ -52,5 +61,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: PenguinOS-14-Taoyao-GSI-AB
-          path: GSIMaker/out/*.img.xz
+          path: GSIMaker/final_out/*.img.xz
           retention-days: 5
