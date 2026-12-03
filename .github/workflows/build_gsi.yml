@@ -17,67 +17,40 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y git curl wget aria2 p7zip-full zip unzip python3-full python3-pip brotli android-sdk-libsparse-utils erofs-utils e2fsprogs attr
-          sudo pip3 install protobuf==3.20.3 pycryptodome six
+          pip3 install protobuf==3.20.3 pycryptodome six
 
-      - name: GSIMaker vositasini yuklash
+      - name: Zamonaviy SGSI Tool yuklash
         run: |
           export GIT_TERMINAL_PROMPT=0
-          G1="https:"
-          G2="//github"
-          G3=".com/YuKongA/GSIMaker.git"
-          git clone --depth=1 "${G1}${G2}${G3}" GSIMaker
+          git clone --depth=1 https://github.com GSIMaker
           cd GSIMaker
-          pip3 install -r requirements.txt 2>/dev/null || true
+          chmod -R 777 .
           ls -la
 
       - name: PenguinOS 14 ROM yuklab olish
         run: |
           mkdir -p ~/rom
-          D1="https:"
-          D2="//master.dl.sourceforge"
-          D3=".net/project/penguinos/sweet/PenguinOS-unity-sweet-20240824-1535.zip?viasf=1"
-          aria2c -x 16 -s 16 -k 1M -d ~/rom -o penguin14.zip "${D1}${D2}${D3}"
+          aria2c -x 16 -s 16 -k 1M -d ~/rom -o penguin14.zip "https://sourceforge.net"
           ls -lh ~/rom/penguin14.zip
-
-      - name: ROM ichidan bo‘limlarni ajratib olish
-        run: |
-          mkdir -p ~/extracted ~/images
-          unzip -q ~/rom/penguin14.zip -d ~/extracted
-          if [ -f ~/extracted/payload.bin ]; then
-            W1="https:"
-            W2="//github"
-            W3=".com/ssut/payload-dumper-go/releases/download/1.2.2/payload-dumper-go_1.2.2_linux_amd64.tar.gz"
-            wget -q "${W1}${W2}${W3}" -O dumper.tar.gz
-            tar -xzf dumper.tar.gz
-            ./payload-dumper-go -p system,system_ext,product -o ~/images ~/extracted/payload.bin
-          else
-            find ~/extracted -name "*.img" -exec mv {} ~/images/ \;
-          fi
-          rm -rf ~/rom ~/extracted
-          ls -lh ~/images
 
       - name: Android 14 GSI yasash
         run: |
           cd GSIMaker
-          chmod +x *.sh *.py 2>/dev/null || true
-          if [ -f make.sh ]; then
-            sudo bash make.sh ~/images ~/output_gsi.img
-          elif [ -f cgsi.py ]; then
-            sudo python3 cgsi.py --system ~/images/system.img --system_ext ~/images/system_ext.img --product ~/images/product.img --out ~/output_gsi.img
-          else
-            ls -la
-            exit 1
-          fi
-          ls -lh ~/output_gsi.img
+          mkdir -p tmp
+          mv ~/rom/penguin14.zip ./
+          # SGSI-build-tool avtomatik ravishda zip/payload.bin ni ochib Android 14 AB GSI yasaydi
+          sudo bash make.sh penguin14.zip AB
+          ls -lh out/
 
       - name: Siqish (XZ)
         run: |
-          sudo xz -6 -T0 ~/output_gsi.img
-          ls -lh ~/output_gsi.img.xz
+          cd GSIMaker/out
+          sudo xz -6 -T0 *.img
+          ls -lh
 
       - name: Yuklab olish uchun chiqarish
         uses: actions/upload-artifact@v4
         with:
           name: PenguinOS-14-Taoyao-GSI-AB
-          path: ~/output_gsi.img.xz
+          path: GSIMaker/out/*.img.xz
           retention-days: 5
